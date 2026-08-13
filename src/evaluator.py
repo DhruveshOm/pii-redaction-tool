@@ -44,17 +44,10 @@ import logging
 from typing import List, Dict, Any
 from datetime import datetime
 
-# We import the Detection type from pii_detector to type-hint the parameter.
-# Using 'from pii_detector import Detection' would create a circular import
-# in some configurations, so we import the module and use the full path.
 import sys
 sys.path.insert(0, os.path.dirname(__file__))
 from pii_detector import Detection
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# DATA LOADING
-# ─────────────────────────────────────────────────────────────────────────────
 
 def load_ground_truth(path: str) -> Dict[str, List[str]]:
     """
@@ -81,67 +74,32 @@ def load_ground_truth(path: str) -> Dict[str, List[str]]:
     return {k: v for k, v in data.items() if not k.startswith("_")}
 
 
-# ─────────────────────────────────────────────────────────────────────────────
-# METRICS COMPUTATION
-# ─────────────────────────────────────────────────────────────────────────────
-
 def _compute_tp(detections: List[Detection], gt_list: List[str], pii_type: str) -> int:
-    """
-    Count True Positives: ground-truth items that were actually detected.
 
-    We do a case-insensitive match between detected originals and GT items.
-    A GT item counts as a TP if at least ONE detection of the correct type
-    matched it. (Multiple detections of the same item count as one TP.)
-
-    Args:
-        detections : list of Detection objects produced by the redactor
-        gt_list    : list of known-real PII strings for this category
-        pii_type   : the category label (e.g. "PERSON")
-
-    Returns:
-        int — number of ground-truth items that were detected at least once
-    """
-    # Build a set of lowercase detected originals for this PII type
     detected_set = {
         d.original.lower()
         for d in detections
         if d.pii_type == pii_type
     }
-    # Count how many GT items appear in the detected set
+
     return sum(1 for gt in gt_list if gt.lower() in detected_set)
 
 
 def compute_metrics(detections: List[Detection],
                     ground_truth: Dict[str, List[str]]) -> Dict[str, Any]:
-    """
-    Compute Precision, Recall, F1, and Accuracy per PII category and overall.
 
-    Args:
-        detections   : all Detection objects produced by the redactor
-        ground_truth : the annotated GT dict from ground_truth.json
-
-    Returns:
-        Dict with:
-            "categories"        : list of per-category metric dicts
-            "overall_precision" : float
-            "overall_recall"    : float
-            "overall_f1"        : float
-            "overall_accuracy"  : float
-            "total_tp", "total_fp", "total_fn"  : int
-    """
     categories = []
     total_tp = total_fp = total_fn = 0
 
     for pii_type, gt_list in ground_truth.items():
-        total_gt   = len(gt_list)                                   # ground-truth count
+        total_gt   = len(gt_list)                           
         detected   = [d for d in detections if d.pii_type == pii_type]
-        det_count  = len(detected)                                   # number flagged
+        det_count  = len(detected)                                  
 
-        tp = _compute_tp(detections, gt_list, pii_type)             # correctly caught
-        fp = max(0, det_count - tp)   # flagged items that weren't in GT
-        fn = max(0, total_gt  - tp)   # GT items we missed
+        tp = _compute_tp(detections, gt_list, pii_type)           
+        fp = max(0, det_count - tp)   
+        fn = max(0, total_gt  - tp)  
 
-        # Avoid division by zero; if nothing to detect and nothing detected → perfect
         precision = tp / (tp + fp) if (tp + fp) > 0 else 1.0
         recall    = tp / (tp + fn) if (tp + fn) > 0 else 1.0
         f1        = (2 * precision * recall / (precision + recall)
@@ -165,7 +123,6 @@ def compute_metrics(detections: List[Detection],
             "accuracy"  : accuracy,
         })
 
-    # Overall metrics (micro-averaged: sum TP, FP, FN across all categories)
     overall_precision = (total_tp / (total_tp + total_fp)
                          if (total_tp + total_fp) > 0 else 1.0)
     overall_recall    = (total_tp / (total_tp + total_fn)
@@ -187,32 +144,13 @@ def compute_metrics(detections: List[Detection],
         "overall_accuracy"  : overall_accuracy,
     }
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# REPORT WRITER
-# ─────────────────────────────────────────────────────────────────────────────
-
 def write_report(metrics: Dict[str, Any], output_path: str,
                  detection_method: str = "Hybrid Regex + spaCy NER") -> None:
-    """
-    Write a human-readable Markdown evaluation report to `output_path`.
-
-    The report includes:
-        - Dataset and method description
-        - Per-category table (Precision, Recall, F1, Accuracy)
-        - Overall summary
-        - Analysis commentary explaining the numbers
-
-    Args:
-        metrics          : output of compute_metrics()
-        output_path      : path to write the .md file
-        detection_method : string describing the detection approach used
-    """
+                     
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     lines = []
 
-    # ── Header ──────────────────────────────────────────────────────────
     lines += [
         "# PII Redaction Evaluation Report",
         "",
@@ -225,7 +163,6 @@ def write_report(metrics: Dict[str, Any], output_path: str,
         "",
     ]
 
-    # ── Metric Definitions ───────────────────────────────────────────────
     lines += [
         "## Metric Definitions",
         "",
@@ -243,7 +180,6 @@ def write_report(metrics: Dict[str, Any], output_path: str,
         "",
     ]
 
-    # ── Per-Category Table ───────────────────────────────────────────────
     lines += [
         "## Results by PII Category",
         "",
@@ -266,7 +202,6 @@ def write_report(metrics: Dict[str, Any], output_path: str,
 
     lines += [""]
 
-    # ── Column Legend ────────────────────────────────────────────────────
     lines += [
         "> **GT** = Ground Truth count (total real PII items of this type)  ",
         "> **TP** = True Positives (correctly detected)  ",
@@ -277,7 +212,6 @@ def write_report(metrics: Dict[str, Any], output_path: str,
         "",
     ]
 
-    # ── Overall Summary ──────────────────────────────────────────────────
     lines += [
         "## Overall Summary",
         "",
@@ -295,7 +229,6 @@ def write_report(metrics: Dict[str, Any], output_path: str,
         "",
     ]
 
-    # ── Analysis ─────────────────────────────────────────────────────────
     lines += [
         "## Analysis & Commentary",
         "",
@@ -343,7 +276,6 @@ def write_report(metrics: Dict[str, Any], output_path: str,
         "",
     ]
 
-    # ── Write to file ────────────────────────────────────────────────────
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
     with open(output_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
