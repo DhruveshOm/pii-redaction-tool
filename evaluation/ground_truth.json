@@ -1,0 +1,77 @@
+{
+  "_comment": "Ground truth annotations for the Red Herring Prospectus (prospectus.docx). Every PII item that actually exists in the input document is listed here by category. The evaluator compares detected items against this list to compute TP, FP, FN, Precision, Recall, F1, and Accuracy.",
+
+  "PERSON": [
+    "Vikram Iyer",
+    "Rashi Patil",
+    "Rohan Dey",
+    "Ananya Mehta",
+    "Priya Sharma",
+    "Manish Gupta",
+    "Sunita Bose",
+    "Aditya Kumar"
+  ],
+
+  "EMAIL": [
+    "vikram.iyer@techcorp.com",
+    "rashi.patil@gmail.com",
+    "rohan.dey@gmail.com",
+    "ananya.mehta@yahoo.co.in",
+    "priya.sharma@outlook.com",
+    "manish.gupta@finbridge.com",
+    "sunita.bose@nexova.in",
+    "aditya.kumar@startup.io"
+  ],
+
+  "PHONE": [
+    "+91 9876543210",
+    "+91 8765432109",
+    "+91 7654321098",
+    "+91-9123456789",
+    "022-4567-8901",
+    "+91 9988776655"
+  ],
+
+  "COMPANY": [
+    "Nexova Technologies Pvt. Ltd.",
+    "BlueNova Analytics",
+    "FinBridge Capital Partners",
+    "Tata Consultancy Services",
+    "Infosys Limited",
+    "PricewaterhouseCoopers India Pvt. Ltd."
+  ],
+
+  "ADDRESS": [
+    "42, Linking Road, Bandra West, Mumbai - 400050, Maharashtra, India",
+    "Plot 7, Whitefield Industrial Area, Bengaluru - 560066, Karnataka, India",
+    "Flat 302, Saket Residency, New Delhi - 110017, India"
+  ],
+
+  "SSN": [
+    "123-45-6789",
+    "987-65-4321",
+    "456-78-9012"
+  ],
+
+  "CREDIT_CARD": [
+    "4532 1234 5678 9010",
+    "5412 7534 1234 5678",
+    "3714 496353 98431"
+  ],
+
+  "DOB": [
+    "15/03/1985",
+    "22 July 1990",
+    "1992-11-08",
+    "March 5, 1988",
+    "08-04-1995",
+    "12 September 1991"
+  ],
+
+  "IP": [
+    "192.168.1.101",
+    "203.192.12.45",
+    "10.0.0.254",
+    "172.16.254.1"
+  ]
+}
